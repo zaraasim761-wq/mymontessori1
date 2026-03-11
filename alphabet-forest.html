@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Alphabet Forest</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #e0fbfc;
+        }
+
+        .letter-card {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 60px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            color: var(--mint);
+            transition: 0.3s;
+        }
+
+        .letter-card:hover {
+            transform: scale(1.1) translateY(-10px);
+            background: var(--yellow);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="header">
+        <a href="index.html" class="logo-area">⬅️ Back to Map</a>
+        <div style="font-size: 32px; font-family: 'Fredoka One', cursive; color:var(--mint);">Alphabet Forest 🌳</div>
+        <div style="font-weight: 800; color: var(--primary);">⭐ <span id="numStars">0</span> Stars</div>
+    </nav>
+
+    <div class="container float-anim">
+        <h1 style="text-align: center; color: var(--text-dark);">Learn HTML Phonics!</h1>
+        <p style="text-align: center; font-size: 24px;">Tap a letter to hear its sound!</p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:20px; justify-content:center; margin-top:50px;" id="abcGrid">
+            <!-- Letters -->
+        </div>
+
+        <div
+            style="margin-top:50px; text-align:center; background:white; padding:40px; border-radius:30px; box-shadow:0 10px 20px rgba(0,0,0,0.05);">
+            <h2 style="color:var(--primary);">Spelling Game 🅰️</h2>
+            <p style="font-size:24px;">Can you spell the animal 'CAT' ?</p>
+            <input type="text" id="spellInput"
+                style="font-size:40px; text-align:center; width:200px; padding:10px; border-radius:20px; text-transform:uppercase;">
+            <br><br>
+            <button class="btn btn-primary" onclick="checkSpell()">Check Spelling!</button>
+        </div>
+    </div>
+
+    <!-- AI Teacher -->
+    <div class="ai-teacher" onclick="teacherFeedback()">
+        <div class="ai-bubble" id="teacherMsg"></div>
+        <img src="ai_teacher.png" alt="AI Teacher Owl">
+    </div>
+
+    <script>
+        let myStars = parseInt(localStorage.getItem('myStars')) || 0;
+        document.getElementById('numStars').innerText = myStars;
+
+        const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+        const grid = document.getElementById("abcGrid");
+
+        alphabet.forEach(letter => {
+            let div = document.createElement("div");
+            div.className = "letter-card";
+            div.innerText = letter;
+            div.onclick = () => {
+                teacherSpeak(letter + " for " + getWordFor(letter));
+            };
+            grid.appendChild(div);
+        });
+
+        function getWordFor(l) {
+            const words = { 'A': 'Apple', 'B': 'Ball', 'C': 'Cat', 'D': 'Dog', 'E': 'Elephant', 'Z': 'Zebra' };
+            return words[l] || l;
+        }
+
+        function checkSpell() {
+            let val = document.getElementById('spellInput').value.toUpperCase();
+            if (val === 'CAT') {
+                teacherSpeak("Masha'Allah! Correct! You spelled CAT!");
+                myStars += 5;
+                localStorage.setItem('myStars', myStars);
+                document.getElementById('numStars').innerText = myStars;
+            } else {
+                teacherSpeak("Try again! C-A-T");
+            }
+        }
+
+        function teacherFeedback() {
+            teacherSpeak("Tap the letters to learn the ABC!");
+        }
+
+        function teacherSpeak(txt) {
+            let bubble = document.getElementById('teacherMsg');
+            bubble.innerText = txt;
+            bubble.classList.add('show');
+            setTimeout(() => { bubble.classList.remove('show'); }, 3000);
+
+            window.speechSynthesis.cancel();
+            let u = new SpeechSynthesisUtterance(txt);
+            u.pitch = 1.5; window.speechSynthesis.speak(u);
+        }
+    </script>
+</body>
+
+</html>

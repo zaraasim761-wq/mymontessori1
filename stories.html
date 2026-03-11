@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Talking Story Books</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #e0aaff;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .book-card:hover {
+            transform: translateY(-10px) scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="header">
+        <a href="index.html" class="logo-area">⬅️ Back to Map</a>
+        <div style="font-size: 32px; font-family: 'Fredoka One', cursive; color:var(--text-dark);">Talking Stories 📚
+        </div>
+        <div style="font-weight: 800; color: var(--text-dark);">⭐ <span id="numStars">0</span> Stars</div>
+    </nav>
+
+    <div class="container float-anim">
+        <h1 style="text-align: center; color: var(--white);">Choose a story to read!</h1>
+
+        <div class="map-grid">
+            <div class="book-card" onclick="openStory('rabbit')">
+                <div style="font-size:80px;">🐰</div>
+                <h2 style="color:var(--primary);">The Fast Rabbit</h2>
+            </div>
+            <div class="book-card" onclick="openStory('bear')">
+                <div style="font-size:80px;">🐻</div>
+                <h2 style="color:var(--yellow);">The Sleepy Bear</h2>
+            </div>
+        </div>
+
+        <div id="storyPlayer"
+            style="display:none; background:white; padding:40px; border-radius:30px; margin-top:40px; text-align:center;">
+            <h2 id="storyTitle" style="color:var(--secondary); font-size:36px;">Title</h2>
+            <p id="storyContent" style="font-size:24px; color:#4a5568; line-height:1.6; margin:20px 0;">Content</p>
+            <button class="btn btn-mint" onclick="readStory()">▶️ Read to Me</button>
+            <button class="btn btn-pink" onclick="stopStory()">🛑 Stop</button>
+        </div>
+    </div>
+
+    <!-- AI Teacher -->
+    <div class="ai-teacher" onclick="teacherFeedback()">
+        <div class="ai-bubble" id="teacherMsg"></div>
+        <img src="ai_teacher.png" alt="AI Teacher Owl">
+    </div>
+
+    <script>
+        let myStars = parseInt(localStorage.getItem('myStars')) || 0;
+        document.getElementById('numStars').innerText = myStars;
+
+        const stories = {
+            rabbit: { t: "The Fast Rabbit", c: "Once upon a time, there was a fast rabbit. He loved to run around the forest. One day, he met a slow turtle. They decided to have a race. The rabbit ran very fast and got tired. He slept under a tree. The slow turtle kept walking and won the race! Slow and steady wins!" },
+            bear: { t: "The Sleepy Bear", c: "A big brown bear loved to sleep. Winter was coming, and it was getting cold. He ate lots of berries and honey to get ready. Then he found a warm cave and slept all winter long. Sweet dreams, bear!" }
+        };
+
+        function openStory(id) {
+            document.getElementById('storyPlayer').style.display = 'block';
+            document.getElementById('storyTitle').innerText = stories[id].t;
+            document.getElementById('storyContent').innerText = stories[id].c;
+            window.speechSynthesis.cancel();
+        }
+
+        function readStory() {
+            window.speechSynthesis.cancel();
+            let u = new SpeechSynthesisUtterance(document.getElementById('storyContent').innerText);
+            u.pitch = 1.3; u.rate = 0.85;
+            u.onend = () => {
+                myStars += 5;
+                localStorage.setItem('myStars', myStars);
+                document.getElementById('numStars').innerText = myStars;
+                teacherSpeak("Great reading! Have 5 stars!");
+            };
+            window.speechSynthesis.speak(u);
+        }
+
+        function stopStory() { window.speechSynthesis.cancel(); }
+        function teacherFeedback() { teacherSpeak("Listening to stories gives you stars! Tap a book to start."); }
+        function teacherSpeak(txt) {
+            let bubble = document.getElementById('teacherMsg');
+            bubble.innerText = txt; bubble.classList.add('show');
+            setTimeout(() => { bubble.classList.remove('show'); }, 3000);
+            window.speechSynthesis.cancel();
+            let u = new SpeechSynthesisUtterance(txt); u.pitch = 1.6; window.speechSynthesis.speak(u);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learning TV - 100 Videos 📺</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #111;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        /* Top Nav Overlay for Videos */
+        .video-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+            pointer-events: none;
+            /* Let clicks pass through except on elements */
+        }
+
+        .video-nav a,
+        .video-nav .stars-pill {
+            pointer-events: auto;
+        }
+
+        .video-nav a {
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 24px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .stars-pill {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 5px 20px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .streak-pill {
+            background: #ffaa00;
+            padding: 5px 15px;
+            border-radius: 20px;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+
+        /* The Vertical Snap Feed */
+        .feed-container {
+            height: 100vh;
+            width: 100vw;
+            overflow-y: scroll;
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+
+        /* Scrollbar Hidden */
+        .feed-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .feed-container {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .video-card {
+            height: 100vh;
+            width: 100%;
+            scroll-snap-align: start;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Fake Video Animations / Cartoon Layout */
+        .character-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            transform: scale(1.2);
+            transition: 0.5s;
+            width: 100%;
+        }
+
+        .comic-bubble {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 30px;
+            font-size: 28px;
+            font-weight: 800;
+            color: #111;
+            max-width: 350px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            position: relative;
+            opacity: 0;
+            transform: scale(0.5) translateY(50px);
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-family: 'Fredoka One', cursive;
+            border: 5px solid #ff0054;
+        }
+
+        .comic-bubble::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -20px;
+            transform: translateY(-50%);
+            border-width: 15px 20px 15px 0;
+            border-style: solid;
+            border-color: transparent white transparent transparent;
+            z-index: 2;
+        }
+
+        .comic-bubble::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: -30px;
+            transform: translateY(-50%);
+            border-width: 20px 25px 20px 0;
+            border-style: solid;
+            border-color: transparent #ff0054 transparent transparent;
+            z-index: 1;
+        }
+
+        .comic-bubble.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .anim-element {
+            font-size: 150px;
+            filter: drop-shadow(0 20px 20px rgba(0, 0, 0, 0.5));
+            transition: 0.3s;
+        }
+
+        .talking-anim {
+            animation: squash-stretch 0.3s infinite alternate;
+        }
+
+        .float-anim {
+            animation: floating 2s infinite ease-in-out;
+        }
+
+        .wobble-anim {
+            animation: wobbling 0.5s infinite alternate ease-in-out;
+        }
+
+        .rotate-anim {
+            animation: rotating 4s infinite linear;
+        }
+
+        @keyframes squash-stretch {
+            0% {
+                transform: scale(1, 1) translateY(0);
+            }
+
+            100% {
+                transform: scale(1.1, 0.9) translateY(20px);
+            }
+        }
+
+        @keyframes floating {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-30px);
+            }
+        }
+
+        @keyframes wobbling {
+            0% {
+                transform: rotate(-15deg) scale(1);
+            }
+
+            100% {
+                transform: rotate(15deg) scale(1.1);
+            }
+        }
+
+        @keyframes rotating {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .kenburns-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.6;
+            animation: kenburns 15s linear infinite alternate;
+            z-index: 0;
+        }
+
+        @keyframes kenburns {
+            0% {
+                transform: scale(1) translate(0, 0);
+            }
+
+            100% {
+                transform: scale(1.15) translate(-10px, -10px);
+            }
+        }
+
+        .music-note {
+            position: absolute;
+            font-size: 40px;
+            color: #ff0054;
+            opacity: 0;
+            pointer-events: none;
+            animation: floatUpNote 2s linear infinite;
+        }
+
+        @keyframes floatUpNote {
+            0% {
+                transform: translate(0, 0) scale(0.5) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translate(var(--dx), -100px) scale(1.5) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+
+        /* Overlay Meta Info */
+        .video-info {
+            position: absolute;
+            bottom: 40px;
+            left: 20px;
+            max-width: 70%;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+
+        .video-info h2 {
+            font-size: 36px;
+            margin: 0;
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .video-info p {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .badge-type {
+            display: inline-block;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        /* Action Sidebar */
+        .action-sidebar {
+            position: absolute;
+            bottom: 80px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            cursor: pointer;
+            color: white;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.1);
+        }
+
+        .action-text {
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+            margin-top: -10px;
+            text-align: center;
+        }
+
+        /* Quiz Pop-up inside Video */
+        .quiz-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+        }
+
+        .quiz-modal.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .quiz-title {
+            color: #ff0054;
+            font-size: 30px;
+            margin-bottom: 20px;
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .quiz-opt {
+            padding: 15px;
+            border-radius: 15px;
+            border: none;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+        }
+
+        .quiz-opt:hover {
+            transform: scale(1.05);
+        }
+
+        /* Progress Bar */
+        .progress-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.3);
+            width: 100%;
+            z-index: 20;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #ff0054;
+            width: 0%;
+            transition: width linear;
+        }
+
+        /* Next Video Hint */
+        .swipe-hint {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            font-size: 40px;
+            color: rgba(255, 255, 255, 0.5);
+            animation: floatUpDown 2s infinite;
+            pointer-events: none;
+        }
+
+        @keyframes floatUpDown {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        #teacherOverlay {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            transform: scale(0.8);
+            z-index: 2000;
+            cursor: pointer;
+        }
+
+        /* Navigation Controls for Desktop/Mouse Users */
+        .nav-controls {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 1000;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 35px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            transition: 0.3s;
+            color: #111;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.1);
+            background: rgba(255, 255, 255, 0.8);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Start TV Overlay to prevent unauthorized autoplay / audio blockage -->
+    <div id="startOverlay"
+        style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.9); z-index:9999; display:flex; flex-direction:column; justify-content:center; align-items:center; color:white;">
+        <h1 style="font-family:'Fredoka One', cursive; font-size:60px; color:#ff0054; margin-bottom: 20px;">Learning TV
+            📺</h1>
+        <p style="font-size:24px; margin-bottom: 40px;">Ready to learn with 100 fun shorts?</p>
+        <button
+            style="background:#06d6a0; color:white; font-size:30px; padding:20px 50px; border-radius:30px; border:none; box-shadow:0 10px 20px rgba(0,0,0,0.5); cursor:pointer; font-weight:bold; font-family:'Fredoka One', cursive;"
+            onclick="startFeed()">▶️ Play Now</button>
+    </div>
+
+    <!-- Background Music (Royalty Free Lullaby) -->
+    <audio id="bgMusic" src="https://upload.wikimedia.org/wikipedia/commons/b/b5/Brahms_Lullaby.ogg" loop
+        autoplay></audio>
+
+    <div class="video-nav">
+        <a href="index.html">⬅️ Learning Hub</a>
+        <div style="display:flex;">
+            <div class="streak-pill" id="dayStreak">🔥 1 Day Streak</div>
+            <div class="stars-pill">⭐ <span id="numStars">0</span></div>
+        </div>
+    </div>
+
+    <!-- AI Teacher (Floats on Top) -->
+    <div class="ai-teacher" id="teacherOverlay" onclick="teacherFeedback()">
+        <div class="ai-bubble" id="teacherMsg" style="bottom:120px; right:-150px; background:white;">Loading 100 Video
+            Channels!</div>
+        <img src="ai_teacher.png" alt="AI Teacher Owl" style="border-color:#ff0054;">
+    </div>
+
+    <!-- Desktop Navigation Controls -->
+    <div class="nav-controls">
+        <div class="nav-btn" onclick="scrollPrev()" title="Previous Video">⬆️</div>
+        <div class="nav-btn" onclick="scrollNext()" title="Next Video">⬇️</div>
+    </div>
+
+    <div class="feed-container" id="feedContainer">
+        <!-- Videos will be injected here through JS -->
+    </div>
+
+    <!-- Sound/Voice Global Config -->
+    <script>
+        setInterval(() => {
+            let t = parseInt(localStorage.getItem('timeSpent')) || 0;
+            localStorage.setItem('timeSpent', t + 1);
+        }, 60000);
+
+        let myStars = parseInt(localStorage.getItem('myStars')) || 0;
+        document.getElementById('numStars').innerText = myStars;
+
+        const lessons = [
+            { t: 'Twinkle Twinkle', p: 'Twinkle, twinkle, little star, How I wonder what you are! Up above the world so high, like a diamond in the sky.', img: 'poem_star.png' },
+            { t: 'Humpty Dumpty', p: 'Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. All the kings horses and all the kings men.', img: 'kids_video_1.png' },
+            { t: 'Mary Had a Lamb', p: 'Mary had a little lamb, little lamb. Mary had a little lamb, its fleece was white as snow.', img: 'poem_sheep.png' },
+            { t: 'Jack and Jill', p: 'Jack and Jill went up the hill to fetch a pail of water. Jack fell down and broke his crown!', img: 'kids_video_3.png' },
+            { t: 'Itsy Bitsy Spider', p: 'The itsy bitsy spider climbed up the waterspout. Down came the rain and washed the spider out.', img: 'poem_spider.png' },
+            { t: 'Row Your Boat', p: 'Row, row, row your boat gently down the stream. Merrily merrily merrily merrily, life is but a dream.', img: 'poem_boat.png' },
+            { t: 'Rain Go Away', p: 'Rain, rain, go away. Come again another day. Little children want to play. Rain, rain, go away.', img: 'kids_video_2.png' },
+            { t: 'Little Ducks', p: 'Five little ducks went swimming one day, over the hill and far away. Mother duck said quack quack quack.', img: 'poem_duck.png' },
+            { t: 'Little Teapot', p: 'I am a little teapot, short and stout. Here is my handle, here is my spout.', img: 'kids_video_4.png' },
+            { t: 'Pat-a-Cake', p: 'Pat-a-cake, pat-a-cake, baker man. Bake me a cake as fast as you can.', img: 'kids_video_1.png' },
+            { t: 'Baa Baa Black Sheep', p: 'Baa, baa, black sheep, have you any wool? Yes sir, yes sir, three bags full!', img: 'poem_sheep.png' },
+            { t: 'Wheels on the Bus', p: 'The wheels on the bus go round and round, round and round, all through the town!', img: 'poem_bus.png' }
+        ];
+
+        const feed = document.getElementById('feedContainer');
+        let html = '';
+        lessons.forEach((lesson, idx) => {
+            html += `
+            <div class="video-card" data-idx="${idx}">
+                <div class="kenburns-bg" style="background-image: url('${lesson.img}');"></div>
+                
+                <div style="position:absolute; bottom:0; left:0; width:100%; height:40%; background:linear-gradient(transparent, rgba(0,0,0,0.9)); pointer-events:none; z-index:2;"></div>
+                
+                <div class="video-info" style="z-index:3;">
+                    <span class="badge-type" style="background: #ff0054;">Cartoon 🐰</span>
+                    <h2 style="font-size: 45px; text-shadow: 2px 2px 4px #000;">${lesson.t}</h2>
+                </div>
+                <div class="action-sidebar" style="z-index:3;">
+                    <div class="action-btn" onclick="likeVideo(this)">❤️</div><div class="action-text">Like</div>
+                </div>
+                
+                <div class="swipe-hint" id="hint${idx}" style="z-index:3;">⬆️ Swipe</div>
+            </div>
+            `;
+        });
+        feed.innerHTML = html;
+
+        let activeIdx = null;
+        let isFeedStarted = false;
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                let idx = entry.target.dataset.idx;
+                if (entry.isIntersecting) {
+                    if (!isFeedStarted) activeIdx = idx;
+                    else {
+                        playVideo(idx);
+                    }
+                } else {
+                    stopVideo(idx);
+                }
+            });
+        }, { threshold: 0.6 });
+
+        document.querySelectorAll('.video-card').forEach(card => observer.observe(card));
+
+        function startFeed() {
+            document.getElementById('startOverlay').style.display = 'none';
+            let bgMusic = document.getElementById('bgMusic');
+            if (bgMusic) {
+                bgMusic.volume = 0.15; // Soft music below the voice
+                bgMusic.play().catch(e => console.log(e));
+            }
+            isFeedStarted = true;
+            if (activeIdx !== null) {
+                playVideo(activeIdx);
+            }
+        }
+
+        let playTimeouts = {};
+
+        function playVideo(idx) {
+            if (!isFeedStarted) return;
+            activeIdx = idx;
+            let lesson = lessons[idx];
+
+            let bubble = document.getElementById('teacherMsg');
+            if (bubble) {
+                bubble.innerText = lesson.p;
+                bubble.classList.add('show');
+            }
+
+            teacherSpeakAnim(lesson.p, false);
+
+            playTimeouts[idx] = setTimeout(() => {
+                if (bubble) bubble.classList.remove('show');
+
+                myStars += 2;
+                updateStars();
+
+                let vw = parseInt(localStorage.getItem('videosWatched')) || 0;
+                localStorage.setItem('videosWatched', vw + 1);
+
+                scrollNext();
+            }, 12000); // Increased wait time to 12 seconds to account for slower voice
+        }
+
+        function stopVideo(idx) {
+            clearTimeout(playTimeouts[idx]);
+            if (activeIdx === idx) {
+                window.speechSynthesis.cancel();
+                activeIdx = null;
+            }
+        }
+
+        function updateStars() {
+            localStorage.setItem('myStars', myStars);
+            document.getElementById('numStars').innerText = myStars;
+        }
+
+        function likeVideo(btn) {
+            btn.style.color = "#ff0054";
+            btn.style.transform = "scale(1.3)";
+            setTimeout(() => { btn.style.transform = "scale(1)"; }, 300);
+            teacherSpeakAnim("Yay! You liked this video!", true);
+        }
+
+        function scrollNext() {
+            document.getElementById('feedContainer').scrollBy({ top: window.innerHeight, behavior: 'smooth' });
+        }
+        function scrollPrev() {
+            document.getElementById('feedContainer').scrollBy({ top: -window.innerHeight, behavior: 'smooth' });
+        }
+
+        function teacherFeedback() {
+            teacherSpeakAnim("Keep watching your favorite playlist videos to learn and earn stars!", true);
+        }
+
+        function teacherSpeakAnim(txt, showBubble = true) {
+            if (showBubble) {
+                let bubble = document.getElementById('teacherMsg');
+                if (bubble) {
+                    bubble.innerText = txt;
+                    bubble.classList.add('show');
+                    setTimeout(() => { bubble.classList.remove('show'); }, 4000);
+                }
+            }
+            window.speechSynthesis.cancel();
+            let u = new SpeechSynthesisUtterance(txt);
+            u.pitch = 1.3;
+            u.rate = 0.7; // Very slow and easy to understand rate
+            window.speechSynthesis.speak(u);
+        }
+
+        // Mouse drag logic has been removed as it conflicted with native scroll snapping.
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Animal Jungle</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #d8f3dc;
+        }
+
+        .animal-card {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            flex: 1;
+            min-width: 250px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .animal-card:hover {
+            transform: scale(1.05);
+            background: var(--mint);
+        }
+
+        .animal-icon {
+            font-size: 100px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="header">
+        <a href="index.html" class="logo-area">⬅️ Back to Map</a>
+        <div style="font-size: 32px; font-family: 'Fredoka One', cursive; color:var(--text-dark);">Animal Jungle 🦁
+        </div>
+        <div style="font-weight: 800; color: var(--primary);">⭐ <span id="numStars">0</span> Stars</div>
+    </nav>
+
+    <div class="container float-anim">
+        <h1 style="text-align: center; color: var(--primary); font-size: 40px;">Welcome to the Jungle!</h1>
+        <p style="text-align: center; font-size: 24px; color: #4a5568;">Tap an animal to hear its sound!</p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:30px; margin-top:50px;">
+            <div class="animal-card" onclick="playAnimal('lion')">
+                <div class="animal-icon">🦁</div>
+                <h2 style="color:var(--text-dark);">Lion</h2>
+            </div>
+            <div class="animal-card" onclick="playAnimal('elephant')">
+                <div class="animal-icon">🐘</div>
+                <h2 style="color:var(--text-dark);">Elephant</h2>
+            </div>
+            <div class="animal-card" onclick="playAnimal('monkey')">
+                <div class="animal-icon">🐒</div>
+                <h2 style="color:var(--text-dark);">Monkey</h2>
+            </div>
+        </div>
+
+        <div
+            style="margin-top:50px; text-align:center; background:white; padding:40px; border-radius:30px; box-shadow:0 10px 20px rgba(0,0,0,0.05);">
+            <h2 style="color:var(--primary);">Animal Guess Game ❓</h2>
+            <p style="font-size:24px;">Who says "Roar"?</p>
+            <div style="display:flex; justify-content:center; gap:20px; margin-top:20px;">
+                <button class="btn btn-mint" onclick="checkGuess('lion')">🦁 Lion</button>
+                <button class="btn btn-blue" onclick="checkGuess('cat')">🐱 Cat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Teacher -->
+    <div class="ai-teacher" onclick="teacherFeedback()">
+        <div class="ai-bubble" id="teacherMsg"></div>
+        <img src="ai_teacher.png" alt="AI Teacher Owl">
+    </div>
+
+    <script>
+        let myStars = parseInt(localStorage.getItem('myStars')) || 0;
+        document.getElementById('numStars').innerText = myStars;
+
+        function playAnimal(animal) {
+            let msg = "";
+            let sounds = {
+                'lion': "Roar! I am a lion!",
+                'elephant': "Pawoo! I am an elephant!",
+                'monkey': "Ooh ooh aah aah! I am a monkey!"
+            };
+            msg = sounds[animal];
+            teacherSpeak(msg);
+        }
+
+        function checkGuess(ans) {
+            if (ans === 'lion') {
+                teacherSpeak("Masha'Allah! Correct! The lion says Roar!");
+                myStars += 5;
+                localStorage.setItem('myStars', myStars);
+                document.getElementById('numStars').innerText = myStars;
+            } else {
+                teacherSpeak("Oops, try again! Cats say meow.");
+            }
+        }
+
+        function teacherFeedback() {
+            teacherSpeak("Animals are amazing creations. Play the guess game to earn stars!");
+        }
+
+        function teacherSpeak(txt) {
+            let bubble = document.getElementById('teacherMsg');
+            bubble.innerText = txt; bubble.classList.add('show');
+            setTimeout(() => { bubble.classList.remove('show'); }, 4000);
+            window.speechSynthesis.cancel();
+            let u = new SpeechSynthesisUtterance(txt); u.pitch = 1.3; window.speechSynthesis.speak(u);
+        }
+    </script>
+</body>
+
+</html>

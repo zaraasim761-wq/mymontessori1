@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Adventure Quest</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #dcd6f7;
+        }
+
+        .door-card {
+            background: #a6b1e1;
+            width: 250px;
+            height: 350px;
+            border-radius: 20px;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: 0.5s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .door-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .door-panel {
+            background: #424874;
+            width: 80%;
+            height: 80%;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 80px;
+            transition: 1s;
+            transform-origin: left;
+        }
+
+        .door-card.open .door-panel {
+            transform: perspective(800px) rotateY(-100deg);
+            background: #fdfcdc;
+        }
+
+        .mystery-q {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 15px;
+            color: var(--text-dark);
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="header">
+        <a href="index.html" class="logo-area">⬅️ Back to Map</a>
+        <div style="font-size: 32px; font-family: 'Fredoka One', cursive; color:var(--text-dark);">Quest Game 🗝️</div>
+        <div style="font-weight: 800; color: var(--primary);">⭐ <span id="numStars">0</span> Stars</div>
+    </nav>
+
+    <div class="container float-anim">
+        <h1 style="text-align: center; color: var(--primary); font-size: 40px;">The Mystery Doors!</h1>
+        <p style="text-align: center; font-size: 24px; color: #4a5568;">Answer the riddle to unlock the magic door!</p>
+
+        <div style="display:flex; justify-content:center; gap:40px; margin-top:60px;">
+            <div class="door-card" id="door1" onclick="openDoor(1)">
+                <div class="door-panel">🚪</div>
+                <div class="mystery-q">I have 4 legs but no eyes.<br>What am I?</div>
+            </div>
+        </div>
+
+        <div style="text-align:center; margin-top:40px;" id="answerBox">
+            <input type="text" id="riddleAns"
+                style="padding:15px; font-size:30px; border-radius:15px; text-align:center;" placeholder="Type here...">
+            <br><br>
+            <button class="btn btn-primary" onclick="checkRiddle()">Unlock Door!</button>
+        </div>
+    </div>
+
+    <!-- AI Teacher -->
+    <div class="ai-teacher" onclick="teacherFeedback()">
+        <div class="ai-bubble" id="teacherMsg"></div>
+        <img src="ai_teacher.png" alt="AI Teacher Owl">
+    </div>
+
+    <script>
+        let myStars = parseInt(localStorage.getItem('myStars')) || 0;
+        document.getElementById('numStars').innerText = myStars;
+
+        function checkRiddle() {
+            let ans = document.getElementById('riddleAns').value.toLowerCase();
+            if (ans.includes('chair') || ans.includes('table')) {
+                document.getElementById('door1').classList.add('open');
+                teacherSpeak("Masha'Allah! You unlocked the door! You are a genius! Have 20 stars!");
+                myStars += 20;
+                localStorage.setItem('myStars', myStars);
+                document.getElementById('numStars').innerText = myStars;
+                setTimeout(() => {
+                    document.getElementById('door1').innerHTML = '<div style="font-size:100px;">💎</div><h2 style="color:var(--text-dark); margin-top:20px;">Treasure Found!</h2>';
+                }, 1000);
+            } else {
+                teacherSpeak("That's not it! Hint: You can sit on it.");
+            }
+        }
+
+        function teacherFeedback() {
+            teacherSpeak("Think carefully and solve the riddle to open the door.");
+        }
+
+        function teacherSpeak(txt) {
+            let bubble = document.getElementById('teacherMsg');
+            bubble.innerText = txt; bubble.classList.add('show');
+            setTimeout(() => { bubble.classList.remove('show'); }, 4000);
+            window.speechSynthesis.cancel();
+            let u = new SpeechSynthesisUtterance(txt); u.pitch = 1.3; window.speechSynthesis.speak(u);
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magic Learning World</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Top Navigation -->
+    <nav class="header">
+        <a href="index.html" class="logo-area">
+            <span style="font-size: 36px;">🌍</span>
+            <span class="fredoka">Magic Learning World</span>
+        </a>
+
+        <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+            <div id="loginBtn" class="safe-mode-toggle" style="background:#1982c4;" onclick="openLoginModal()">
+                🔑 Login
+            </div>
+
+            <div id="langBtn" class="safe-mode-toggle" style="background:#8ac926;" onclick="toggleLang()">
+                🌐 EN/UR
+            </div>
+
+            <div id="progressBtn" class="safe-mode-toggle" style="background:#7209b7;" onclick="openProgressModal()">
+                📊 Progress
+            </div>
+
+            <div id="safeModeBtn" class="safe-mode-toggle" onclick="toggleSafeMode()">
+                🛡️ Safe Mode
+            </div>
+
+            <a href="avatar.html" class="avatar-area">
+                <span id="navAvatar" style="font-size:30px;">👦🏽</span>
+                <div style="font-weight: 800; color: var(--primary);">
+                    ⭐ <span id="navStars">0</span> Stars
+                </div>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Container (Adventure Map) -->
+    <div class="container float-anim">
+        <h1 style="color: var(--primary); font-size: 48px; text-align: center; margin-bottom: 20px;">
+            Where do you want to go today? 🚀
+        </h1>
+        <p style="text-align: center; font-size: 24px; color: #6c757d; font-weight: 600;">
+            Earn stars to travel to new magical worlds!
+        </p>
+
+        <div class="map-grid">
+
+            <!-- World 1 -->
+            <a href="alphabet-forest.html" class="world-card" style="border-bottom: 8px solid var(--mint);">
+                <img src="alphabet_forest.png" alt="Alphabet Forest">
+                <h2 class="world-title" style="color: var(--mint);">Alphabet Forest 🌳</h2>
+                <p class="world-desc">ABC, spelling, and language fun!</p>
+            </a>
+
+            <!-- World 2 -->
+            <a href="math-mountain.html" class="world-card" style="border-bottom: 8px solid var(--blue);">
+                <img src="math_mountain.png" alt="Math Mountain">
+                <h2 class="world-title" style="color: var(--blue);">Math Mountain ⛰️</h2>
+                <p class="world-desc">Counting, logic, and numbers!</p>
+            </a>
+
+            <!-- World 3 -->
+            <a href="animal-jungle.html" class="world-card locked" id="world3"
+                style="border-bottom: 8px solid var(--secondary);">
+                <img src="animal_jungle.png" alt="Animal Jungle">
+                <h2 class="world-title" style="color: var(--secondary);">Animal Jungle 🦁</h2>
+                <p class="world-desc">Nature, animals, sounds!</p>
+                <div class="locked-overlay">
+                    <div class="locked-icon">🔒</div>
+                    <div class="fredoka" style="font-size:24px; color: var(--text-dark);">Needs 30 Stars</div>
+                </div>
+            </a>
+
+            <!-- World 4 -->
+            <a href="space-world.html" class="world-card locked" id="world4"
+                style="border-bottom: 8px solid var(--primary);">
+                <img src="space_world.png" alt="Space World">
+                <h2 class="world-title" style="color: var(--primary);">Space World 🪐</h2>
+                <p class="world-desc">Planets, science, logic!</p>
+                <div class="locked-overlay">
+                    <div class="locked-icon">🔒</div>
+                    <div class="fredoka" style="font-size:24px; color: var(--text-dark);">Needs 50 Stars</div>
+                </div>
+            </a>
+
+            <!-- Learning TV Full Feature -->
+            <a href="videos.html" class="world-card" style="border-bottom: 8px solid #ff0054;">
+                <img src="learning_tv.png" alt="Learning Shorts" style="background:#ffe5ec;">
+                <h2 class="world-title" style="color: #ff0054;">Learning TV 📺</h2>
+                <p class="world-desc">Fun shorts & nursery rhymes!</p>
+            </a>
+
+            <!-- Extra Zones -->
+            <a href="creative.html" class="world-card"
+                style="border-bottom: 8px solid var(--yellow); grid-column: auto;">
+                <img src="creative_studio.png" alt="Creative Studio" style="background:#fffbe6;">
+                <h2 class="world-title" style="color: #d4a017;">Creative Studio</h2>
+                <p class="world-desc">Draw, color, and music!</p>
+            </a>
+
+            <a href="stories.html" class="world-card" style="border-bottom: 8px solid #a2d2ff;">
+                <img src="talking_stories.png" alt="Talking Stories" style="background:#e8f4fc;">
+                <h2 class="world-title" style="color: #7209b7;">Talking Stories</h2>
+                <p class="world-desc">Magical interactive bedtime books!</p>
+            </a>
+
+            <a href="brain-gym.html" class="world-card" style="border-bottom: 8px solid #ef476f;">
+                <img src="brain_gym.png" alt="Brain Gym" style="background:#feebf0;">
+                <h2 class="world-title" style="color: #ef476f;">Brain Gym</h2>
+                <p class="world-desc">Memory & logic puzzles!</p>
+            </a>
+
+            <a href="adventure.html" class="world-card" style="border-bottom: 8px solid #06d6a0;">
+                <img src="quest_game.png" alt="Quest Game" style="background:#eafaf1;">
+                <h2 class="world-title" style="color: #06d6a0;">Quest Game</h2>
+                <p class="world-desc">Unlock doors, solve mysteries!</p>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- AI Teacher Companion -->
+    <div class="ai-teacher" onclick="teacherFeedback()">
+        <div class="ai-bubble" id="teacherMsg">Tap me if you need help!</div>
+        <img src="ai_teacher.png" alt="AI Teacher Owl">
+    </div>
+
+    <!-- Age Selection Modal -->
+    <div class="modal-overlay" id="ageModal">
+        <div class="modal-content">
+            <h1 style="color:var(--primary); font-size:40px; margin-bottom: 20px;">Welcome, Friend! 👋</h1>
+            <p style="font-size:24px; color:#6c757d; margin-bottom: 40px; line-height:1.5;">
+                Get ready for a magical adventure! Which age group are you in?
+            </p>
+
+            <div style="display:flex; flex-direction:column; gap:20px; align-items:center;">
+                <button class="btn btn-mint" style="width:100%; font-size:26px;" onclick="setAge('3-5')">👶 3 - 5 Years
+                    (Beginner)</button>
+                <button class="btn btn-blue" style="width:100%; font-size:26px;" onclick="setAge('6-8')">👦 6 - 8 Years
+                    (Explorer)</button>
+                <button class="btn btn-yellow" style="width:100%; font-size:26px;" onclick="setAge('9-12')">🧒 9 - 12
+                    Years (Master)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Safe Mode Password Modal -->
+    <div class="modal-overlay" id="parentModal">
+        <div class="modal-content">
+            <h1 style="color:#e63946; font-size:40px;">Parents Only 🛡️</h1>
+            <p style="font-size:24px; color:#6c757d; margin: 20px 0;">
+                Enter password to unlock Safe Mode. (Hint: 1234)
+            </p>
+            <input type="password" id="parentPin"
+                style="font-size:40px; width:200px; text-align:center; padding:10px; border-radius:20px; border:2px solid #ccc; margin-bottom:30px;">
+            <br>
+            <button class="btn btn-primary" onclick="verifyPin()">Unlock</button>
+            <button class="btn" style="background:#6c757d;" onclick="closeParentModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Login/Register Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-content">
+            <h1 style="color:var(--primary); font-size:36px; margin-bottom: 20px;">Welcome to MLW! 🔑</h1>
+            <p style="font-size:20px; color:#6c757d; margin-bottom: 20px;">
+                Create a child profile to save stars!
+            </p>
+            <input type="text" id="usernameInput" placeholder="Child's Name"
+                style="font-size:24px; width:80%; padding:15px; border-radius:15px; border:2px solid #ccc; margin-bottom:15px;">
+            <input type="password" id="passwordInput" placeholder="Password (Optional)"
+                style="font-size:24px; width:80%; padding:15px; border-radius:15px; border:2px solid #ccc; margin-bottom:20px;">
+            <br>
+            <button class="btn btn-blue" onclick="loginUser()"
+                style="width:80%; font-size:24px; margin-bottom:10px;">Login / Register</button>
+            <button class="btn" style="background:#6c757d; width:80%; font-size:24px;"
+                onclick="closeLoginModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Progress Report Modal -->
+    <div class="modal-overlay" id="progressModal">
+        <div class="modal-content" style="max-height: 80vh; overflow-y: auto; text-align: left; padding: 40px;">
+            <h1 style="color:#7209b7; font-size:36px; margin-bottom: 15px; text-align:center;">Parent Dashboard 📊</h1>
+
+            <div
+                style="background:#f8f9fa; padding:20px; border-radius:20px; margin-bottom:20px; border: 2px solid #e9ecef;">
+                <h2 style="color:#333; margin-top:0;">Child's Progress</h2>
+                <p style="font-size:22px; margin:10px 0;">⏳ <b>Time spent today:</b> <span id="timeSpentVal"
+                        style="color:var(--mint);">0 mins</span></p>
+                <p style="font-size:22px; margin:10px 0;">⭐ <b>Total Stars:</b> <span id="starsVal"
+                        style="color:var(--yellow);">0</span></p>
+                <p style="font-size:22px; margin:10px 0;">📺 <b>Videos Watched:</b> <span id="videosWatchedVal"
+                        style="color:#ff0054;">0</span></p>
+            </div>
+
+            <div
+                style="background:#f8f9fa; padding:20px; border-radius:20px; margin-bottom:20px; border: 2px solid #e9ecef;">
+                <h2 style="color:#333; margin-top:0;">Parent Reviews ⭐⭐⭐⭐⭐</h2>
+                <div id="reviewsList"
+                    style="max-height: 150px; overflow-y:auto; margin-bottom: 15px; font-size: 18px; color: #555;">
+                    <p><i>"Amazing platform, my child loves learning here!" - Sarah</i></p>
+                </div>
+                <input type="text" id="reviewInput" placeholder="Write your review here..."
+                    style="font-size:18px; width:100%; padding:10px; border-radius:10px; border:1px solid #ccc; margin-bottom:10px; box-sizing:border-box;">
+                <button class="btn btn-yellow" onclick="submitReview()" style="width:100%;">Submit Review</button>
+            </div>
+
+            <div style="text-align:center;">
+                <button class="btn" style="background:#6c757d; font-size:24px; padding:10px 30px;"
+                    onclick="closeProgressModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Avatar & Rewards</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: #fdfcdc;
+        }
+
+        .avatar-box {
+            background: white;
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 100px;
+            margin: 0 auto;
+            border: 10px solid var(--primary);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: 0.3s;
+        }
+
+        .avatar-box:hover {
+            transform: scale(1.1);
+        }
+
+        .item-card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            background: var(--mint);
+        }
+
+        .locked-item {
+            opacity: 0.5;
+            filter: grayscale(100%);
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="header">
+        <a href="index.html" class="logo-area">⬅️ Back to Map</a>
+        <div style="font-size: 32px; font-family: 'Fredoka One', cursive; color:var(--text-dark);">Avatar Shop & Rewards
+            🏆</div>
+        <div style="font-weight: 800; color: var(--primary);">⭐ <span id="numStars">0</span> Stars</div>
+    </nav>
+
+    <div class="container float-anim">
+        <div class="avatar-box" id="myAvatarDisplay">👦🏽</div>
+        <h1 style="text-align: center; color: var(--primary); margin-top: 20px;">Your Super Avatar!</h1>
+        <p style="text-align: center; font-size: 24px; color: #4a5568;">Choose a fun face or unlock hats with stars!</p>
+
+        <div style="display:flex; justify-content:center; gap:20px; margin-top:40px; flex-wrap:wrap;" id="shopGrid">
+
+            <div class="item-card" onclick="setAvatar('👦🏽')">
+                <div style="font-size:60px;">👦🏽</div>
+                <h3>Boy</h3>
+                <p>Free</p>
+            </div>
+            <div class="item-card" onclick="setAvatar('👧🏻')">
+                <div style="font-size:60px;">👧🏻</div>
+                <h3>Girl</h3>
+                <p>Free</p>
+            </div>
+            <div class="item-card" onclick="setAvatar('🦊')" id="itemFox">
+                <div style="font-size:60px;">🦊</div>
+                <h3>Fox Mask</h3>
+                <p>10 Stars</p>
+            </div>
+            <div class="item-card" onclick="setAvatar('👑')" id="itemCrown">
+                <div style="font-size:60px;">👑</div>
+                <h3>Golden Crown</h3>
+                <p>50 Stars</p>
+            </div>
+            <div class="item-card" onclick="setAvatar('🚀')" id="itemRocket">
+                <div style="font-size:60px;">🚀</div>
+                <h3>Rocket Helmet</h3>
+                <p>100 Stars</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- AI Teacher -->
+    <div class="ai-teacher" onclick="teacherFeedback()">
+        <div class="ai-bubble" id="teacherMsg"></div>
+        <img src="ai_teacher.png" alt="AI Teacher Owl">
+    </div>
+
+    <script>
+        let myStars = parseInt(localStorage.getItem('myStars')) || 0;
+        document.getElementById('numStars').innerText = myStars;
+        document.getElementById('myAvatarDisplay').innerText = localStorage.getItem('myAvatar') || '👦🏽';
+
+        // Lock logic
+        if (myStars < 10) document.getElementById('itemFox').classList.add('locked-item');
+        if (myStars < 50) document.getElementById('itemCrown').classList.add('locked-item');
+        if (myStars < 100) document.getElementById('itemRocket').classList.add('locked-item');
+
+        function setAvatar(char) {
+            localStorage.setItem('myAvatar', char);
+            document.getElementById('myAvatarDisplay').innerText = char;
+            teacherSpeak("Wow, you look amazing! Playing games will get you more stars for cool objects.");
+        }
+
+        function teacherFeedback() {
+            teacherSpeak("Play games, earn stars, and buy new costumes!");
+        }
+
+        function teacherSpeak(txt) {
+            let bubble = document.getElementById('teacherMsg');
+            bubble.innerText = txt; bubble.classList.add('show');
+            setTimeout(() => { bubble.classList.remove('show'); }, 4000);
+            window.speechSynthesis.cancel();
+            let u = new SpeechSynthesisUtterance(txt); u.pitch = 1.6; window.speechSynthesis.speak(u);
+        }
+    </script>
+</body>
+
+</html>
